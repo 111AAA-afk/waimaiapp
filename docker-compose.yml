@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: food-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: food_db
+      MYSQL_USER: food_user
+      MYSQL_PASSWORD: food_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: always
+
+  backend:
+    build: ./backend
+    container_name: food-backend
+    ports:
+      - "3001:3001"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: food_user
+      DB_PASSWORD: food_pass
+      DB_NAME: food_db
+      JWT_SECRET: food_jwt_secret_key_2024
+    depends_on:
+      - mysql
+    restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: food-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  mysql_data:
+    driver: local
